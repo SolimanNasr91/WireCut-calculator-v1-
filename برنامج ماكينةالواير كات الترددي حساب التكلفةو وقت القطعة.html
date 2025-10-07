@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>برنامج ماكينة الواير كات الترددي (حساب وقت وسعر القطعة)</title>
+  <style>
+    :root{
+      --jet-blue:#2b7bbb;
+      --jet-blue-dark:#1e5a86;
+      --text:#0f172a;
+      --muted:#475569;
+      --card-bg:#ffffff;
+      --shadow: 0 10px 30px rgba(0,0,0,.10);
+      --border:#e2e8f0;
+      --bg:#f8fafc;
+      --whatsapp:#25D366;
+      --accent-input:#2563eb;
+      --accent-output:#16a34a;
+      --input-fill:#eef4ff;
+      --result-fill:#ecfdf5;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cairo, "Noto Naskh Arabic", sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:var(--bg);
+    }
+    .wrap{max-width:820px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+    .brand{text-align:center}
+    .brand .line1{font-size:16px;color:red;font-weight:800;margin:0 0 6px}
+    .brand .title{margin:0;color:var(--jet-blue);font-size:20px;font-weight:800}
+    .brand .subtitle{display:block;font-size:16px;color:#0f172a;font-weight:600;margin-top:6px}
+    .card{
+      position:relative;background:var(--card-bg);border:1px solid var(--border);
+      border-radius:18px;padding:16px;box-shadow:var(--shadow);
+    }
+    .card::before{
+      content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:6px;border-radius:18px 0 0 18px;
+    }
+    .input-card::before{background:var(--accent-input)}
+    .output-card::before{background:var(--accent-output)}
+    .section-title{
+      margin:0;font-size:20px;color:var(--jet-blue-dark);font-weight:900;display:flex;align-items:center;gap:8px
+    }
+    .section-title .ico{width:18px;height:18px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    label{display:block;font-size:13px;margin:0 0 6px;color:#0a3172}
+    input, select{
+      width:100%;font-size:15px;padding:12px;border-radius:12px;border:1px solid var(--border);outline:none;background:var(--input-fill);
+      box-shadow:inset 0 1px 0 rgba(0,0,0,.04);
+    }
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .btn{
+      appearance:none;border:0;border-radius:12px;padding:14px 16px;font-weight:800;font-size:16px;cursor:pointer;
+      display:flex;align-items:center;gap:8px;justify-content:center;
+      color:#fff;background:var(--jet-blue);box-shadow:0 6px 14px rgba(43,123,187,.35);
+      flex:1;
+    }
+    .btn.whatsapp{background:var(--whatsapp);box-shadow:0 6px 14px rgba(37,211,102,.35)}
+    .btn.reset{background:#ef4444}
+    .results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .result{
+      display:flex;align-items:center;justify-content:space-between;background:var(--result-fill);border:1px solid var(--border);
+      border-radius:12px;padding:12px
+    }
+    .result .label{display:flex;align-items:center;gap:8px;color:#334155;font-size:13px}
+    .result .val{font-size:22px;font-weight:900;color:#0f172a}
+    @media (max-width:560px){
+      .grid,.results{grid-template-columns:1fr}
+      .btn{flex:unset;width:100%}
+    }
+    .footer{margin-top:4px;text-align:center;font-size:14px;color:#0f172a;line-height:1.7}
+    .footer b{color:#111}
+    .ico{width:16px;height:16px;display:inline-block}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="brand">
+      <div class="line1">** سبحان الله وبحمده سبحان الله العظيم **</div>
+      <h1 class="title">برنامج ماكينة الواير كات الترددي</h1>
+      <span class="subtitle">(حساب وقت وسعر القطعة)</span>
+    </div>
+
+    <!-- INPUTS CARD -->
+    <section class="card input-card">
+      <h2 class="section-title">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v2H4V4zm0 5h16v2H4V9zm0 5h10v2H4v-2z"/></svg>
+        المدخلات
+      </h2>
+      <div class="grid">
+        <div>
+          <label for="perimeter">المحيط (مم)</label>
+          <input type="number" id="perimeter" inputmode="decimal" min="0" step="0.01" placeholder="مثال: 350" />
+        </div>
+        <div>
+          <label for="thickness">سمك الخامة (مم)</label>
+          <input type="number" id="thickness" inputmode="decimal" min="0" step="0.01" placeholder="مثال: 20" />
+        </div>
+        <div>
+          <label for="price">سعر السنتيمتر المربع (للسم²)</label>
+          <input type="number" id="price" inputmode="decimal" min="0" step="0.01" placeholder="مثال: 3.5" />
+        </div>
+        <div>
+          <label for="eff">كفاءة القطع (مم²/دقيقة)</label>
+          <select id="eff">
+            <option value="">اختر…</option>
+            <option>10</option><option>20</option><option>30</option><option>40</option>
+            <option>50</option><option>60</option><option>70</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="calc">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M7 11h10v2H7zM3 5h18v2H3V5zm0 14h18v-2H3v2z"/></svg>
+          احسب
+        </button>
+        <button class="btn whatsapp" id="share" title="مشاركة واتس">
+          <svg class="ico" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <defs><clipPath id="c"><rect width="32" height="32" rx="16"/></clipPath></defs>
+            <g clip-path="url(#c)">
+              <rect width="32" height="32" rx="16" fill="#25D366"/>
+              <path d="M26.6 5.4A12.9 12.9 0 0 0 16 2.7C8.9 2.7 3.2 8.4 3.2 15.5c0 2.3.6 4.6 1.9 6.6L3 30l7.1-2a13 13 0 0 0 5.9 1.4c7.1 0 12.8-5.7 12.8-12.9 0-3.4-1.3-6.6-3.7-9.1zM16 27.1c-2.4 0-4.8-.7-6.8-2l-.5-.3-4.3 1.2 1.2-4.2-.3-.5a10.7 10.7 0 0 1-1.6-5.8c0-6 4.9-10.9 10.9-10.9 2.9 0 5.7 1.1 7.7 3.2 2.1 2 3.2 4.8 3.2 7.7 0 6-4.9 10.9-10.9 10.9zm6.1-8c-.3-.2-2.1-1.1-2.4-1.2-.3-.1-.5-.1-.7.1l-1 .9c-.2.2-.4.2-.6.1-1.1-.4-2.1-1.1-3-1.9a10.7 10.7 0 0 1-1.9-3c-.1-.2 0-.5.2-.6l.7-.8c.2-.2.2-.4.2-.6l-.6-2.5c-.1-.5-.5-.7-.9-.7h-.8c-.5 0-1 .3-1.4.8-.4.5-1.2 1.7-1.2 4.1s1.2 4.6 1.3 4.9c.2.3 2.1 3.5 5.5 4.9 1.9.8 2.7.9 3.2.8.5-.1 1.6-.6 1.8-1.2.2-.6.2-1.1.2-1.2 0-.1-.1-.2-.3-.3z" fill="#fff"/>
+            </g>
+          </svg>
+          مشاركة واتس
+        </button>
+        <button class="btn reset" id="reset">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6V3L8 7l4 4V8c2.8 0 5 2.2 5 5a5 5 0 11-5-5z"/></svg>
+          تفريغ
+        </button>
+      </div>
+    </section>
+
+    <!-- OUTPUTS CARD -->
+    <section class="card output-card">
+      <h2 class="section-title">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5-1.4 1.4L9 19 20.3 7.7l-1.4-1.4z"/></svg>
+        النتائج
+      </h2>
+      <div class="results">
+        <div class="result">
+          <div class="label">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v2H3zM3 19h18v2H3zM3 7h2v10H3zM19 7h2v10h-2z"/></svg>
+            مساحة القطع (سم²)
+          </div>
+          <div class="val" id="area_cm2">—</div>
+        </div>
+        <div class="result">
+          <div class="label">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C5.9 1 1 5.9 1 12s4.9 11 11 11 11-4.9 11-11S18.1 1 12 1zm1 17.9V20h-2v-1.9c-1.8-.3-3.1-1.5-3.1-3.1h2c0 .8.7 1.5 2 1.5s2-.5 2-1.3c0-.6-.4-1-1.6-1.4l-1.3-.4c-1.9-.6-3-1.6-3-3.2 0-1.6 1.2-2.8 3-3.1V4h2v1.9c1.9.3 3 1.6 3 3.1h-2c0-.8-.7-1.3-1.8-1.3s-1.9.5-1.9 1.2c0 .6.5 1 1.7 1.4l1.3.4c2 .7 3 1.7 3 3.2-.1 1.7-1.4 2.9-3.3 3.2z"/></svg>
+            سعر القطعة
+          </div>
+          <div class="val" id="job_price">—</div>
+        </div>
+        <div class="result">
+          <div class="label">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a11 11 0 100 22 11 11 0 000-22zm.9 11.1l4.9 2.8-.9 1.6-6.1-3.5V6h2.1v6.1z"/></svg>
+            وقت (ساعات:دقايق)
+          </div>
+          <div class="val" id="time_hm">—</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      لأي استفسار كلّمني على رقم: <b>01063041788</b><br/>
+      Email: <b>soliman_nasr91@yahoo.com</b>
+    </div>
+  </div>
+
+<script>
+function fmt(num){ if(!isFinite(num)) return '—'; return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(num); }
+function toHoursMinutes(min){ if(!isFinite(min)) return '—'; const t=Math.max(0,min); const h=Math.floor(t/60); const m=Math.round(t-h*60); return h+':'+String(m).padStart(2,'0'); }
+
+function calc(){ 
+  const P=parseFloat(perimeter.value), T=parseFloat(thickness.value), C=parseFloat(price.value), E=parseFloat(eff.value);
+  if(!(P>0)||!(T>0)){ area_cm2.textContent=job_price.textContent=time_hm.textContent='—'; return; }
+  const area = (P*T)/100; // cm2
+  area_cm2.textContent = fmt(area);
+  job_price.textContent = (C>0)? fmt(area*C) : '—';
+  if(E>0){ 
+    const minutes = (P*T)/E;
+    time_hm.textContent = toHoursMinutes(minutes);
+  } else { time_hm.textContent = '—'; }
+  // scroll to results
+  document.querySelector('.output-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+function shareWhatsApp(){
+  const a=area_cm2.textContent, p=job_price.textContent, h=time_hm.textContent;
+  const txt = `تسعير Wire Cut:\nمساحة القطع (سم²): ${a}\nالسعر: ${p}\nالوقت: ${h}`;
+  const url = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  window.open(url, '_blank');
+}
+
+function resetAll(){
+  [perimeter, thickness, price, eff].forEach(el=> el.value='');
+  area_cm2.textContent=job_price.textContent=time_hm.textContent='—';
+  localStorage.removeItem('wc_perimeter'); localStorage.removeItem('wc_thickness'); localStorage.removeItem('wc_price'); localStorage.removeItem('wc_eff');
+}
+
+const perimeter=document.getElementById('perimeter');
+const thickness=document.getElementById('thickness');
+const price=document.getElementById('price');
+const eff=document.getElementById('eff');
+const area_cm2=document.getElementById('area_cm2');
+const job_price=document.getElementById('job_price');
+const time_hm=document.getElementById('time_hm');
+
+document.getElementById('calc').addEventListener('click', calc);
+document.getElementById('share').addEventListener('click', shareWhatsApp);
+document.getElementById('reset').addEventListener('click', resetAll);
+
+[perimeter,thickness,price,eff].forEach(el=>{
+  const v = localStorage.getItem('wc_'+el.id);
+  if(v!==null) el.value = v;
+  el.addEventListener('input', ()=> localStorage.setItem('wc_'+el.id, el.value));
+});
+</script>
+</body>
+</html>
